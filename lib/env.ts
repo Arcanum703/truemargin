@@ -6,6 +6,7 @@ const schema = z.object({
   APP_URL: z.string().url().default("http://localhost:3003"),
   SESSION_SECRET: z.string().min(32),
   RESEND_API_KEY: z.string().optional(),
+  SUPPORT_EMAIL: z.preprocess((value) => value || undefined, z.string().email().optional()),
   EMAIL_FROM: z.string().default("TrueMargin <noreply@example.com>"),
   STRIPE_SECRET_KEY: z.string().optional(),
   STRIPE_WEBHOOK_SECRET: z.string().optional(),

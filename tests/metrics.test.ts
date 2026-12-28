@@ -12,6 +12,14 @@ describe("productMetrics", () => {
     expect(metric.profit).toBeCloseTo(12 - metric.fees - 4 - 3.5);
     expect(metric.cogs).toBeCloseTo(7.5);
   });
+  it("divides profit by the hours spent on every unit sold, not on one", () => {
+    const order = { status: "Completed", orderValue: 30, shipping: 0, salesTax: 0, cardProcessingFees: null, offsiteAdsAttributed: false, items: [{ itemName: "Mug", quantity: 1, itemTotal: 30, price: 30 }] };
+    const timed = { ...product, laborMinutes: 30 };
+    const [one] = productMetrics([timed], [order], settings);
+    const [three] = productMetrics([timed], [order, { ...order }, { ...order }], settings);
+    expect(one.profitPerHour).toBeCloseTo(one.profit / 0.5);
+    expect(three.profitPerHour).toBeCloseTo(one.profitPerHour!);
+  });
   it("splits shipping across products in a shared order by revenue share", () => {
     const other = { ...product, id: "p2", name: "Bowl", materialCost: 0 };
     const orders = [{ status: "Completed", orderValue: 40, shipping: 0, salesTax: 0, cardProcessingFees: null, offsiteAdsAttributed: false, items: [{ itemName: "Mug", quantity: 1, itemTotal: 10, price: 10 }, { itemName: "Bowl", quantity: 1, itemTotal: 30, price: 30 }] }];

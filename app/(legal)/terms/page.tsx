@@ -1,3 +1,4 @@
+import { SupportLink } from "@/components/support-link";
 export const metadata = { title: "Terms of Service — TrueMargin" };
 
 export default function TermsPage() {
@@ -22,6 +23,6 @@ export default function TermsPage() {
     <h2>Disclaimer and liability</h2>
     <p>The service is provided &quot;as is&quot;. To the maximum extent permitted by law we exclude implied warranties and limit our total liability to the fees you paid in the twelve months before the claim.</p>
     <h2>Contact</h2>
-    <p><a href="mailto:support@truemargin.app">support@truemargin.app</a></p>
+    <p><SupportLink /></p>
   </>;
 }

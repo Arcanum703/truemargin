@@ -44,7 +44,10 @@ const orderData = (row: CsvRow) => {
   };
 };
 
-export async function importEtsyCsv(workspaceId: string, ordersCsv: string, itemsCsv: string) {
+const itemData = (row: CsvRow) => ({ itemName: value(row, "Item Name") || "Untitled item", buyer: value(row, "Buyer"), quantity: number(row, "Quantity") || 1, price: number(row, "Price"), itemTotal: number(row, "Item Total"), currency: value(row, "Currency") || "USD", transactionId: value(row, "Transaction ID") || null, sku: value(row, "SKU"), variations: value(row, "Variations") });
+
+/** Turns the two Etsy exports into orders with their items. No database access. */
+export function parseEtsyExport(ordersCsv: string, itemsCsv: string) {
   assertCsvSize(ordersCsv, "Orders CSV");
   assertCsvSize(itemsCsv, "Order Items CSV");
   const orderRows = parseRows(ordersCsv);
@@ -60,9 +63,18 @@ export async function importEtsyCsv(workspaceId: string, ordersCsv: string, item
     if (!orders.has(externalId)) orders.set(externalId, { row, items: [] });
     orders.get(externalId)?.items.push(row);
   }
-  const externalIds = Array.from(orders.keys());
-  const orderRecords = externalIds.map((externalId) => ({ id: randomUUID(), workspaceId, externalId, ...orderData(orders.get(externalId)!.row) }));
-  const itemRecords = orderRecords.flatMap((order) => orders.get(order.externalId)!.items.map((row) => ({ workspaceId, orderId: order.id, externalOrderId: order.externalId, itemName: value(row, "Item Name") || "Untitled item", buyer: value(row, "Buyer"), quantity: number(row, "Quantity") || 1, price: number(row, "Price"), itemTotal: number(row, "Item Total"), currency: value(row, "Currency") || "USD", transactionId: value(row, "Transaction ID") || null, sku: value(row, "SKU"), variations: value(row, "Variations") })));
+  return {
+    itemCount: itemRows.length,
+    orders: Array.from(orders, ([externalId, { row, items }]) => ({ externalId, ...orderData(row), items: items.map(itemData) })),
+  };
+}
+
+export async function importEtsyCsv(workspaceId: string, ordersCsv: string, itemsCsv: string) {
+  const { orders, itemCount } = parseEtsyExport(ordersCsv, itemsCsv);
+  const externalIds = orders.map((order) => order.externalId);
+  const withIds = orders.map(({ items, ...order }) => ({ record: { id: randomUUID(), workspaceId, ...order }, items }));
+  const orderRecords = withIds.map(({ record }) => record);
+  const itemRecords = withIds.flatMap(({ record, items }) => items.map((item) => ({ workspaceId, orderId: record.id, externalOrderId: record.externalId, ...item })));
   const productRecords = Array.from(new Map(itemRecords.map((item) => [item.itemName, { workspaceId, name: item.itemName, sku: item.sku }])).values());
 
   await db.$transaction(async (tx) => {
@@ -73,16 +85,18 @@ export async function importEtsyCsv(workspaceId: string, ordersCsv: string, item
     for (const batch of chunk(itemRecords)) await tx.orderItem.createMany({ data: batch });
     for (const batch of chunk(productRecords)) await tx.product.createMany({ data: batch, skipDuplicates: true });
   }, { timeout: 60_000 });
-  return { orders: orderRecords.length, items: itemRows.length };
+  return { orders: orderRecords.length, items: itemCount };
 }
 
 const DEMO_MATERIAL_COSTS = [4, 12, 3, 7, 1, 2, 15, 4, 8, 2, 5, 9, 0, 14, 20];
+
+export const demoCosts = (index: number) => ({ materialCost: DEMO_MATERIAL_COSTS[index] ?? 5, laborMinutes: 8 + (index % 5) * 7, packagingCost: 1.25, stockOnHand: index % 4 === 0 ? 3 : 18 + index, reorderPoint: 8 });
 
 export async function applyDemoCosts(workspaceId: string) {
   const products = await db.product.findMany({ where: { workspaceId }, orderBy: { name: "asc" }, select: { id: true } });
   await db.$transaction([
     db.settings.updateMany({ where: { workspaceId, hourlyRate: 0 }, data: { hourlyRate: 20 } }),
-    ...products.map((product, index) => db.product.update({ where: { id: product.id }, data: { materialCost: DEMO_MATERIAL_COSTS[index] ?? 5, laborMinutes: 8 + (index % 5) * 7, packagingCost: 1.25, stockOnHand: index % 4 === 0 ? 3 : 18 + index, reorderPoint: 8 } })),
+    ...products.map((product, index) => db.product.update({ where: { id: product.id }, data: demoCosts(index) })),
   ]);
 }
 

@@ -5,7 +5,24 @@ type Item = { itemName: string; quantity: number; itemTotal: number; price: numb
 type Order = { status: string; orderValue: number; shipping: number; salesTax: number; cardProcessingFees: number | null; offsiteAdsAttributed: boolean; items: Item[] };
 type Product = { id: string; name: string; sku: string; materialCost: number; laborMinutes: number; packagingCost: number; stockOnHand: number; reorderPoint: number };
 
-export function productMetrics(products: Product[], orders: Order[], settings: FeeSettings & { hourlyRate: number; estimatedOffsitePercent: number }) {
+type MetricSettings = FeeSettings & { hourlyRate: number; estimatedOffsitePercent: number };
+
+/** Whole-shop totals. Takes the output of productMetrics for the same orders. */
+export function shopTotals(products: { materials: number; labor: number; packaging: number }[], orders: Order[], settings: MetricSettings) {
+  const activeOrders = orders.filter((order) => !isRefundedStatus(order.status));
+  const flagged = activeOrders.some((order) => order.offsiteAdsAttributed);
+  const fallbackCount = !flagged ? Math.ceil(activeOrders.length * settings.estimatedOffsitePercent / 100) : 0;
+  const totals = activeOrders
+    .map((order, index) => calculateOrderFees({ ...order, useOffsiteFallback: !flagged && index < fallbackCount }, settings))
+    .reduce((sum, metric) => ({ revenue: sum.revenue + metric.revenue, fees: sum.fees + metric.fees, shipping: sum.shipping + metric.shippingCost, units: sum.units + metric.units }), { revenue: 0, fees: 0, shipping: 0, units: 0 });
+  const materials = products.reduce((sum, product) => sum + product.materials, 0);
+  const labor = products.reduce((sum, product) => sum + product.labor, 0);
+  const packaging = products.reduce((sum, product) => sum + product.packaging, 0);
+  const netProfit = totals.revenue - totals.fees - totals.shipping - materials - labor - packaging;
+  return { ...totals, materials, labor, packaging, netProfit, margin: totals.revenue ? netProfit / totals.revenue * 100 : 0 };
+}
+
+export function productMetrics(products: Product[], orders: Order[], settings: MetricSettings) {
   const flagged = orders.some((order) => order.offsiteAdsAttributed);
   const fallbackCount = !flagged ? Math.ceil(orders.length * settings.estimatedOffsitePercent / 100) : 0;
   return products.map((product) => {
@@ -23,6 +40,6 @@ export function productMetrics(products: Product[], orders: Order[], settings: F
     const labor = units * (product.laborMinutes / 60) * settings.hourlyRate;
     const packaging = units * product.packagingCost;
     const profit = revenue - fees - shipping - materials - labor - packaging;
-    return { ...product, units, revenue, fees, shipping, materials, labor, packaging, cogs: materials + labor + packaging + shipping, profit, margin: revenue ? profit / revenue * 100 : 0, profitPerHour: product.laborMinutes > 0 ? profit / (product.laborMinutes / 60) : null };
+    return { ...product, units, revenue, fees, shipping, materials, labor, packaging, cogs: materials + labor + packaging + shipping, profit, margin: revenue ? profit / revenue * 100 : 0, profitPerHour: units > 0 && product.laborMinutes > 0 ? profit / (units * product.laborMinutes / 60) : null };
   });
 }

@@ -1,3 +1,4 @@
+import { PRICE_MONTHLY, PRICE_YEARLY } from "@/lib/pricing";
 import { Resend } from "resend";
 import { emailEnabled, env } from "@/lib/env";
 
@@ -45,12 +46,12 @@ const LIFECYCLE_COPY: Record<string, { subject: string; lines: string[]; cta: { 
   },
   trial_ending: {
     subject: "Your TrueMargin trial ends in 3 days",
-    lines: ["Your free trial ends in about three days. After that the dashboard, imports, and exports pause until you subscribe.", "TrueMargin is $9/month or $79/year — less than one mispriced order per month. Cancel anytime from the billing page.", "Your data stays safe either way; nothing is deleted when a trial ends."],
+    lines: ["Your free trial ends in about three days. After that the dashboard, imports, and exports pause until you subscribe.", `TrueMargin is ${PRICE_MONTHLY}/month or ${PRICE_YEARLY}/year — less than one mispriced order per month. Cancel anytime from the billing page.`, "Your data stays safe either way; nothing is deleted when a trial ends."],
     cta: { label: "Keep your dashboard", path: "/app/billing" },
   },
   trial_ended: {
     subject: "Your TrueMargin trial has ended",
-    lines: ["Your trial is over and your workspace is paused. Your imported orders and product costs are still there.", "Subscribe for $9/month or $79/year to pick up where you left off. If TrueMargin was not useful, we would genuinely like to know why — just reply to this email."],
+    lines: ["Your trial is over and your workspace is paused. Your imported orders and product costs are still there.", `Subscribe for ${PRICE_MONTHLY}/month or ${PRICE_YEARLY}/year to pick up where you left off. If TrueMargin was not useful, we would genuinely like to know why — just reply to this email.`],
     cta: { label: "Reactivate TrueMargin", path: "/app/billing" },
   },
 };

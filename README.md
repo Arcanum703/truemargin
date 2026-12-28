@@ -6,6 +6,7 @@
 
 - **[Etsy fee calculator](https://truemargin-phi.vercel.app/tools/etsy-fee-calculator)** and the
   **[seller guides](https://truemargin-phi.vercel.app/guides)** are public, no account needed.
+- **[Demo shop](https://truemargin-phi.vercel.app/demo)**: the dashboard on sample data, also without an account.
 - For the full workspace, sign up for the free trial and click **Load demo shop** on the import
   page (or in the onboarding checklist). It loads a sample shop so you can click around without
   finding an Etsy export first, and you can clear it later from the account page.
@@ -39,7 +40,7 @@ Without `RESEND_API_KEY`, verification and reset emails are printed to the serve
 ## Environment
 
 See `.env.example` for every variable. Required in production: `DATABASE_URL`, `APP_URL` (https), `SESSION_SECRET` (>= 32 chars).
-Optional: `RESEND_API_KEY` + `EMAIL_FROM` (email), `STRIPE_SECRET_KEY` + `STRIPE_WEBHOOK_SECRET` + `STRIPE_PRICE_ID` (paid plans; optional `STRIPE_PRICE_ID_YEARLY` for an annual option), `TRIAL_DAYS`, `DEMO_MODE`, `CRON_SECRET` (enables the daily onboarding/trial email cron at `/api/cron/lifecycle`, scheduled in `vercel.json`).
+Optional: `RESEND_API_KEY` + `EMAIL_FROM` (email), `SUPPORT_EMAIL` (support inbox; without it the Support link opens GitHub issues), `STRIPE_SECRET_KEY` + `STRIPE_WEBHOOK_SECRET` + `STRIPE_PRICE_ID` (paid plans; optional `STRIPE_PRICE_ID_YEARLY` for an annual option), `TRIAL_DAYS`, `DEMO_MODE`, `CRON_SECRET` (enables the daily onboarding/trial email cron at `/api/cron/lifecycle`, scheduled in `vercel.json`).
 
 ## Deploy (Vercel)
 

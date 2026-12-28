@@ -3,12 +3,13 @@ import type { Metadata } from "next";
 import { FeeCalculator } from "@/components/fee-calculator";
 import { Shell } from "@/components/shell";
 import { env } from "@/lib/env";
+import { OG_IMAGES } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Etsy Fee Calculator 2026 — what you actually keep per sale | TrueMargin",
   description: "Free Etsy fee calculator. Enter your price and shipping to see listing, transaction, payment processing and Offsite Ads fees, plus your real profit after materials and time.",
   alternates: { canonical: `${env.APP_URL}/tools/etsy-fee-calculator` },
-  openGraph: { title: "Etsy Fee Calculator — what you actually keep per sale", description: "See every Etsy fee on one sale and your true profit after shipping, materials and time.", url: `${env.APP_URL}/tools/etsy-fee-calculator`, type: "website" },
+  openGraph: { title: "Etsy Fee Calculator — what you actually keep per sale", description: "See every Etsy fee on one sale and your true profit after shipping, materials and time.", url: `${env.APP_URL}/tools/etsy-fee-calculator`, type: "website", images: OG_IMAGES },
 };
 
 const FAQ = [

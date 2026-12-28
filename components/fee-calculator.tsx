@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { calculateOrderFees, type FeeSettings } from "@/lib/fee-engine";
-import { Money } from "@/components/shell";
+import { Money } from "@/components/ui";
 
 const ETSY_US: FeeSettings = { listingFee: 0.2, transactionRate: 6.5, paymentRate: 3, paymentFixed: 0.25, offsiteAdsEnabled: true, offsiteAdsRate: 15, defaultShippingCost: 0 };
 

@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Shell } from "@/components/shell";
 import { GUIDES, getGuide } from "@/lib/guides";
 import { env } from "@/lib/env";
+import { OG_IMAGES } from "@/lib/site";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -19,7 +20,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: `${guide.title} | TrueMargin`,
     description: guide.description,
     alternates: { canonical: url },
-    openGraph: { title: guide.title, description: guide.description, url, type: "article" },
+    openGraph: { title: guide.title, description: guide.description, url, type: "article", images: OG_IMAGES },
   };
 }
 

@@ -7,12 +7,12 @@ export function LogoMark({ size = 36, className = "" }: { size?: number; classNa
   </svg>;
 }
 
-export function Wordmark({ tagline }: { tagline?: string }) {
+export function Wordmark({ tagline, taglineClassName = "block" }: { tagline?: string; taglineClassName?: string }) {
   return <span className="flex items-center gap-3">
     <LogoMark />
     <span className="leading-tight">
       <span className="block font-display text-lg font-semibold tracking-tight text-ink-900">True<span className="text-brand-600">Margin</span></span>
-      {tagline && <span className="block text-[11px] font-medium uppercase tracking-[0.14em] text-ink-500">{tagline}</span>}
+      {tagline && <span className={`${taglineClassName} text-[11px] font-medium uppercase tracking-[0.14em] text-ink-500`}>{tagline}</span>}
     </span>
   </span>;
 }
