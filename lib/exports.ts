@@ -1,5 +1,6 @@
 import { toCsv } from "@/lib/csv";
 import { calculateOrderFees } from "@/lib/fee-engine";
+import { monthlySummary } from "@/lib/metrics";
 import { isRefundedStatus } from "@/lib/order-status";
 import { getDashboard } from "@/lib/queries";
 
@@ -21,24 +22,9 @@ export async function buildExport(type: ExportType) {
     });
     return { filename: "truemargin-orders.csv", csv: toCsv([["Order ID", "Sale Date", "Buyer", "Order Total", "Fees", "Processing Fees", "Offsite Ads", "Status", "Refund Flag"], ...rows]) };
   }
-  const months = new Map<string, { gross: number; refunds: number; fees: number; shipping: number; materials: number; labor: number }>();
-  for (const order of orders) {
-    const month = order.saleDate.toISOString().slice(0, 7);
-    const row = months.get(month) ?? { gross: 0, refunds: 0, fees: 0, shipping: 0, materials: 0, labor: 0 };
-    if (isRefundedStatus(order.status)) row.refunds += order.orderTotal;
-    else {
-      const fees = calculateOrderFees({ orderValue: order.orderValue, shipping: order.shipping, salesTax: order.salesTax, cardProcessingFees: order.cardProcessingFees, offsiteAdsAttributed: order.offsiteAdsAttributed, items: order.items }, feeSettings);
-      row.gross += fees.revenue + fees.shippingRevenue; row.fees += fees.fees; row.shipping += fees.shippingCost;
-      for (const item of order.items) {
-        const product = products.find((candidate) => candidate.name === item.itemName);
-        row.materials += item.quantity * (product?.materialCost ?? 0);
-        row.labor += item.quantity * ((product?.laborMinutes ?? 0) / 60) * settings.hourlyRate;
-      }
-    }
-    months.set(month, row);
-  }
-  const summaryRows: (string | number)[][] = Array.from(months.entries()).sort(([a], [b]) => a.localeCompare(b)).map(([month, row]) => [month, row.gross.toFixed(2), row.refunds.toFixed(2), row.fees.toFixed(2), row.shipping.toFixed(2), row.materials.toFixed(2), row.labor.toFixed(2), (row.gross - row.refunds - row.fees - row.shipping - row.materials - row.labor).toFixed(2)]);
+  const summary = monthlySummary(products, orders, { ...feeSettings, hourlyRate: settings.hourlyRate, estimatedOffsitePercent: settings.estimatedOffsitePercent });
+  const summaryRows: (string | number)[][] = summary.map((row) => [row.month, ...[row.gross, row.refunds, row.fees, row.shipping, row.materials, row.labor, row.packaging, row.net].map((amount) => amount.toFixed(2))]);
   const totals = summaryRows.reduce<number[]>((sum, row) => row.slice(1).map((value, index) => (sum[index] ?? 0) + Number(value)), []);
   summaryRows.push(["TOTALS", ...totals.map((value) => value.toFixed(2))]);
-  return { filename: "truemargin-year-summary.csv", csv: toCsv([["Month", "Gross Receipts", "Refunds", "Etsy Fees", "Shipping", "Materials", "Labor", "Net"], ...summaryRows]) };
+  return { filename: "truemargin-year-summary.csv", csv: toCsv([["Month", "Gross Receipts", "Refunds", "Etsy Fees", "Shipping", "Materials", "Labor", "Packaging", "Net"], ...summaryRows]) };
 }
