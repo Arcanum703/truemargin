@@ -10,7 +10,7 @@ export async function buildExport(type: ExportType) {
   const { products, orders, settings } = await getDashboard();
   const feeSettings = { listingFee: settings.listingFee, transactionRate: settings.transactionRate, paymentRate: settings.paymentRate, paymentFixed: settings.paymentFixed, offsiteAdsEnabled: settings.offsiteAdsEnabled, offsiteAdsRate: settings.offsiteAdsRate, defaultShippingCost: settings.defaultShippingCost };
   if (type === "products") {
-    return { filename: "truemargin-product-pnl.csv", csv: toCsv([["Product", "SKU", "Units", "Revenue", "Fees", "COGS", "Profit", "Margin %"], ...products.map((product) => [product.name, product.sku, product.units, product.revenue.toFixed(2), product.fees.toFixed(2), product.cogs.toFixed(2), product.profit.toFixed(2), product.margin.toFixed(1)])]) };
+    return { filename: "truemargin-product-pnl.csv", csv: toCsv([["Product", "SKU", "Units", "Revenue", "Fees", "COGS", "Profit", "Margin %", "Shipping Charged (in Revenue)"], ...products.map((product) => [product.name, product.sku, product.units, product.revenue.toFixed(2), product.fees.toFixed(2), product.cogs.toFixed(2), product.profit.toFixed(2), product.margin.toFixed(1), product.shippingCharged.toFixed(2)])]) };
   }
   if (type === "orders") {
     const flagged = orders.some((order) => order.offsiteAdsAttributed);
@@ -28,7 +28,7 @@ export async function buildExport(type: ExportType) {
     if (isRefundedStatus(order.status)) row.refunds += order.orderTotal;
     else {
       const fees = calculateOrderFees({ orderValue: order.orderValue, shipping: order.shipping, salesTax: order.salesTax, cardProcessingFees: order.cardProcessingFees, offsiteAdsAttributed: order.offsiteAdsAttributed, items: order.items }, feeSettings);
-      row.gross += fees.revenue; row.fees += fees.fees; row.shipping += fees.shippingCost;
+      row.gross += fees.revenue + fees.shippingRevenue; row.fees += fees.fees; row.shipping += fees.shippingCost;
       for (const item of order.items) {
         const product = products.find((candidate) => candidate.name === item.itemName);
         row.materials += item.quantity * (product?.materialCost ?? 0);

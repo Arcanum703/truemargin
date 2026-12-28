@@ -49,6 +49,9 @@ export async function getProduct(id: string) {
   const metric = productMetrics([product], orders, { listingFee: settings.listingFee, transactionRate: settings.transactionRate, paymentRate: settings.paymentRate, paymentFixed: settings.paymentFixed, offsiteAdsEnabled: settings.offsiteAdsEnabled, offsiteAdsRate: settings.offsiteAdsRate, defaultShippingCost: settings.defaultShippingCost, hourlyRate: settings.hourlyRate, estimatedOffsitePercent: settings.estimatedOffsitePercent })[0];
   const shippingPerUnit = metric.units ? metric.shipping / metric.units : settings.defaultShippingCost;
   const costPerUnit = product.materialCost + product.packagingCost + product.laborMinutes / 60 * settings.hourlyRate + shippingPerUnit;
-  const suggestedPrice = (costPerUnit + settings.listingFee + settings.paymentFixed) / Math.max(0.01, (100 - settings.targetMargin - settings.transactionRate - settings.paymentRate) / 100);
-  return { context, workspace, settings, product, metric, costPerUnit, shippingPerUnit, suggestedPrice };
+  const shippingChargedPerUnit = metric.units ? metric.shippingCharged / metric.units : 0;
+  // The target applies to everything the buyer pays, so the shipping they pay lowers the item price needed.
+  const suggestedIncome = (costPerUnit + settings.listingFee + settings.paymentFixed) / Math.max(0.01, (100 - settings.targetMargin - settings.transactionRate - settings.paymentRate) / 100);
+  const suggestedPrice = Math.max(0, suggestedIncome - shippingChargedPerUnit);
+  return { context, workspace, settings, product, metric, costPerUnit, shippingPerUnit, shippingChargedPerUnit, suggestedPrice };
 }

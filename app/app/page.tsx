@@ -28,7 +28,7 @@ export default async function DashboardPage({ searchParams: searchParamsPromise 
       <button className="rounded-full bg-brand-600 px-4 py-2 font-semibold text-white hover:bg-brand-700">Apply</button>
     </form>
     <div className="mb-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-      <Card><p className="text-sm text-ink-500">Revenue</p><p className="mt-2 text-3xl font-semibold"><Money value={totals.revenue} /></p><p className="mt-1 text-xs text-ink-500">{totals.units.toLocaleString()} units sold</p></Card>
+      <Card><p className="text-sm text-ink-500">Revenue</p><p className="mt-2 text-3xl font-semibold"><Money value={totals.revenue} /></p><p className="mt-1 text-xs text-ink-500">{totals.units.toLocaleString()} units sold{totals.shippingCharged > 0 && <> · includes <Money value={totals.shippingCharged} /> shipping paid by buyers</>}</p></Card>
       <Card><p className="text-sm text-ink-500">Fees</p><p className="mt-2 text-3xl font-semibold text-brand-700"><Money value={totals.fees} /></p><p className="mt-1 text-xs text-ink-500">Listings, transaction, processing, ads</p></Card>
       <Card><p className="text-sm text-ink-500">Net profit</p><p className={`mt-2 text-3xl font-semibold ${totals.netProfit < 0 ? "text-red-600" : "text-emerald-700"}`}><Money value={totals.netProfit} /></p><p className="mt-1 text-xs text-ink-500">{totals.margin.toFixed(1)}% true margin</p></Card>
       <Card><p className="text-sm text-ink-500">Shipping + COGS</p><p className="mt-2 text-3xl font-semibold"><Money value={totals.shipping + totals.materials + totals.labor + totals.packaging} /></p><p className="mt-1 text-xs text-ink-500">Estimated from your settings</p></Card>

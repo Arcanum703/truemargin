@@ -14,7 +14,7 @@
 ![The public Etsy fee calculator: a $25 sale broken into listing, transaction, processing and shipping costs](docs/fee-calculator.png)
 
 TrueMargin turns Etsy Orders and Order Items exports into a small, understandable profit workspace.
-It shows revenue, every marketplace fee, shipping, material cost, labor, and net margin by product.
+It shows revenue (item sales plus the shipping buyers paid), every marketplace fee, shipping, material cost, labor, and net margin by product.
 Import the CSVs Etsy already provides; no 12-tab spreadsheets.
 Products have editable cost and stock fields, with alerts for missing costs, low margins, and reorder points.
 The demo shop loads 202 realistic orders across 15 products from `public/demo/`.

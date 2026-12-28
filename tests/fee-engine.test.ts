@@ -35,4 +35,11 @@ describe("TrueMargin fee engine", () => {
     expect(result.profit).toBeCloseTo(13.75);
     expect(result.profitPerHour).toBeCloseTo(27.5);
   });
+  it("adds shipping paid by the buyer to what-if profit, after Etsy's fees on it", () => {
+    const product = { materialCost: 0, laborMinutes: 0, packagingCost: 0 };
+    const free = calculateWhatIfPrice(20, product, { ...settings, hourlyRate: 0 });
+    const charged = calculateWhatIfPrice(20, product, { ...settings, hourlyRate: 0 }, settings.defaultShippingCost, 5);
+    expect(charged.profit - free.profit).toBeCloseTo(5 * (1 - 0.095));
+    expect(charged.margin).toBeCloseTo(charged.profit / 25 * 100);
+  });
 });

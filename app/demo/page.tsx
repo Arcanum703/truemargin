@@ -29,7 +29,7 @@ export default function DemoPage() {
       <Link href="/signup?ref=demo" className="rounded-full bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-brand-700">See my own shop, free for {env.TRIAL_DAYS} days</Link>
     </div>
     <div className="mb-5 grid grid-cols-2 gap-4 lg:grid-cols-4">
-      <Card><p className="text-sm text-ink-500">Revenue</p><p className="mt-2 text-2xl font-semibold sm:text-3xl"><Money value={totals.revenue} /></p><p className="mt-1 text-xs text-ink-500">{totals.units.toLocaleString("en-US")} units sold</p></Card>
+      <Card><p className="text-sm text-ink-500">Revenue</p><p className="mt-2 text-2xl font-semibold sm:text-3xl"><Money value={totals.revenue} /></p><p className="mt-1 text-xs text-ink-500">{totals.units.toLocaleString("en-US")} units, with <Money value={totals.shippingCharged} /> shipping paid by buyers</p></Card>
       <Card><p className="text-sm text-ink-500">Etsy fees</p><p className="mt-2 text-2xl font-semibold text-brand-700 sm:text-3xl"><Money value={totals.fees} /></p><p className="mt-1 text-xs text-ink-500">Listing, transaction, processing</p></Card>
       <Card><p className="text-sm text-ink-500">Shipping, materials, time</p><p className="mt-2 text-2xl font-semibold sm:text-3xl"><Money value={costs} /></p><p className="mt-1 text-xs text-ink-500">Your time at ${settings.hourlyRate} an hour</p></Card>
       <Card><p className="text-sm text-ink-500">Net profit</p><p className={`mt-2 text-2xl font-semibold sm:text-3xl ${totals.netProfit < 0 ? "text-red-600" : "text-emerald-700"}`}><Money value={totals.netProfit} /></p><p className="mt-1 text-xs text-ink-500">{totals.margin.toFixed(1)}% true margin</p></Card>
